@@ -7,11 +7,29 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "users")
-public class UserEntity extends PanacheEntityBase {
+public class UserEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    public UUID id;
+    private UUID id;
 
-    public String name;
+    private String name;
+
+    public UserEntity() {}
+
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
 }

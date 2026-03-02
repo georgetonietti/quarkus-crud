@@ -5,6 +5,7 @@ import org.dev.dto.UserRequestDTO;
 import org.dev.dto.UserResponseDTO;
 import org.dev.entity.UserEntity;
 import org.dev.exception.UserNotFoundException;
+import org.dev.repository.UserRepository;
 
 import java.util.List;
 import java.util.UUID;
@@ -12,24 +13,30 @@ import java.util.UUID;
 @ApplicationScoped
 public class UserService {
 
+    private final UserRepository userRepository;
+
+    public UserService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
     public UserResponseDTO createUser(UserRequestDTO userRequestDTO) {
         UserEntity user = new UserEntity();
-        user.name = userRequestDTO.name();
+        user.setName(userRequestDTO.name());
 
-        user.persist();
+        userRepository.persist(user);
 
         return mapToResponse(user);
     }
 
     public UserResponseDTO findById(UUID userId) {
-        UserEntity user = (UserEntity) UserEntity.findByIdOptional(userId)
+        UserEntity user = userRepository.findByIdOptional(userId)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         return mapToResponse(user);
     }
 
     public List<UserResponseDTO> findAll(Integer page, Integer pageSize) {
-        List<UserEntity> userEntityList = UserEntity.findAll()
+        List<UserEntity> userEntityList = userRepository.findAll()
                 .page(page, pageSize)
                 .list();
 
@@ -40,25 +47,25 @@ public class UserService {
     }
 
     public UserResponseDTO updateUser(UUID userId, UserRequestDTO userRequestDTO) {
-        UserEntity user = (UserEntity) UserEntity.findByIdOptional(userId)
+        UserEntity user = userRepository.findByIdOptional(userId)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
-        user.name = userRequestDTO.name();
+        user.setName(userRequestDTO.name());
 
-        user.persist();
+        userRepository.persist(user);
 
         return mapToResponse(user);
     }
 
     public void deleteById(UUID userId) {
-        UserEntity user = (UserEntity) UserEntity.findByIdOptional(userId)
+        UserEntity user = userRepository.findByIdOptional(userId)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
-        user.delete();
+        userRepository.delete(user);
     }
 
 
     private UserResponseDTO mapToResponse(UserEntity user) {
-            return new UserResponseDTO(user.id, user.name);
+            return new UserResponseDTO(user.getId(), user.getName());
     }
 }
